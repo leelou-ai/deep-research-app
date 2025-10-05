@@ -1,0 +1,20 @@
+[project]
+name = "deepresearch"
+version = "0.1.0"
+description = "An intelligent AI agent that performs comprehensive research based on user queries and automatically delivers findings via email to specified recipients."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=1.0.0",
+    "sendgrid>=6.10.0",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+    "gradio>=5.47.2",
+    "pydantic>=2.11.9",
+    "watchdog>=6.0.0",
+    "openai-agents>=0.3.2",
+]
+authors = [
+    { name = "Lee Lou", email = "leesvr90@gmail.com" }
+]
+keywords = ["ai", "research", "automation", "email", "openai"]

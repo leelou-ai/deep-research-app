@@ -1,0 +1,14 @@
+# Core AI and OpenAI SDK
+openai>=1.0.0
+
+# Email service (SendGrid)
+sendgrid>=6.10.0
+
+# Web scraping for research
+requests>=2.31.0
+
+# Environment management
+python-dotenv>=1.0.0
+
+# Basic testing
+pytest>=7.4.0
