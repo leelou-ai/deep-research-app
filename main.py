@@ -6,6 +6,7 @@ Main entry point for the application
 
 import sys
 from typing import Optional
+import traceback
 
 from src.deepresearch.agent import ResearchAgent
 from src.deepresearch.config import Config
@@ -28,6 +29,8 @@ def main() -> None:
         sys.exit(0)
     except Exception as e:
         print(f"Unexpected error: {e}")
+        print("\nFull stack trace:")
+        traceback.print_exc()
         sys.exit(1)
 
 

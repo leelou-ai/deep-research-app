@@ -28,7 +28,7 @@ An intelligent AI agent that performs comprehensive research based on user queri
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/DeepResearch.git
+   git clone https://github.com/leelou-ai/deep-research-app.git
    cd DeepResearch
    ```
 
@@ -58,7 +58,7 @@ An intelligent AI agent that performs comprehensive research based on user queri
    OPENAI_API_KEY=your_openai_api_key_here
    SENDGRID_API_KEY=your_sendgrid_api_key_here
    SENDER_EMAIL_ADDRESS=your_email@example.com
-   RECEPIENT_EMAIL_ADDRESS=your_email@example.com
+   RECIPIENT_EMAIL_ADDRESS=your_email@example.com
    ```
 
 ## 🚀 Quick Start
@@ -91,30 +91,30 @@ An intelligent AI agent that performs comprehensive research based on user queri
 ```
 DeepResearch/
 ├── README.md
-├── pyproject.toml
-├── .env.example
+├── main.py                    # Application entry point
+├── pyproject.toml            # Project dependencies (uv)
+├── requirements.txt          # Python dependencies
+├── uv.lock                   # Lock file for dependencies
+├── .env.example              # Environment variables template
 ├── .gitignore
+├── conversations.db          # SQLite session storage
 ├── src/
 │   └── deepresearch/
 │       ├── __init__.py
-│       ├── agent.py          # Main research agent
+│       ├── agent.py          # Main ResearchAgent orchestrator
+│       ├── config.py         # Configuration management
+│       ├── ui.py             # Gradio web interface
 │       ├── research/
-│       │   ├── __init__.py
-│       │   ├── searcher.py   # Research logic
-│       │   └── analyzer.py   # Content analysis
-│       ├── email/
-│       │   ├── __init__.py
-│       │   └── sender.py     # Email functionality
-│       └── utils/
-│           ├── __init__.py
-│           └── config.py     # Configuration management
-├── tests/
-│   ├── __init__.py
-│   ├── test_agent.py
-│   └── test_research.py
-└── examples/
-    ├── basic_usage.py
-    └── advanced_research.py
+│       │   ├── analyst_agent.py   # Clarifying questions agent
+│       │   ├── manager_agent.py   # Research manager agent
+│       │   ├── planner_agent.py   # Research planning agent
+│       │   ├── search_agent.py    # Web search agent
+│       │   ├── writer_agent.py    # Report writing agent
+│       │   └── email_agent.py     # Email sending agent
+│       ├── email/            # Email module (empty placeholder)
+│       ├── tools/            # Tools module (empty placeholder)
+│       └── utils/            # Utilities module (empty placeholder)
+└── tests/                    # Test directory (placeholder)
 ```
 
 ## ⚙️ Configuration
@@ -143,51 +143,6 @@ research_config = {
 }
 ```
 
-## 📊 Usage Examples
-
-### Basic Research Query
-```python
-from deepresearch import ResearchAgent
-
-agent = ResearchAgent()
-result = agent.research(
-    query="Artificial Intelligence trends in 2024",
-    depth=3
-)
-```
-
-### Advanced Research with Custom Parameters
-```python
-agent = ResearchAgent()
-result = agent.research_and_send(
-    query="Impact of renewable energy on global economy",
-    recipient=["analyst@company.com", "ceo@company.com"],
-    subject="Renewable Energy Economic Impact Analysis",
-    config={
-        "depth": 4,
-        "max_sources": 15,
-        "include_citations": True,
-        "focus_areas": ["economic impact", "policy changes", "market trends"]
-    }
-)
-```
-
-### Batch Research
-```python
-queries = [
-    "Machine learning in healthcare",
-    "Blockchain adoption in finance",
-    "Sustainable technology innovations"
-]
-
-for query in queries:
-    agent.research_and_send(
-        query=query,
-        recipient="research@company.com",
-        subject=f"Research Report: {query}"
-    )
-```
-
 ## 🧪 Testing
 
 Run the test suite:
@@ -200,13 +155,6 @@ Run tests with coverage:
 uv run pytest --cov=deepresearch
 ```
 
-## 📈 Performance
-
-- **Research Speed**: 2-5 minutes per comprehensive report
-- **Accuracy**: Leverages GPT-4 for high-quality analysis
-- **Scalability**: Supports batch processing and concurrent requests
-- **Rate Limiting**: Built-in OpenAI API rate limit handling
-
 ## 🔒 Security
 
 - Environment variables for sensitive credentials
@@ -214,32 +162,10 @@ uv run pytest --cov=deepresearch
 - API key protection
 - Input sanitization for research queries
 
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
 ## 🆘 Support
 
-- **Documentation**: [Full documentation](https://deepresearch.readthedocs.io)
-- **Issues**: [GitHub Issues](https://github.com/yourusername/DeepResearch/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/DeepResearch/discussions)
-
-## 🗺️ Roadmap
-
-- [ ] Web interface for research management
-- [ ] Integration with additional AI models
-- [ ] Advanced visualization of research findings
-- [ ] Multi-language research support
-- [ ] Research collaboration features
-- [ ] API endpoint for external integrations
+- **Issues**: [GitHub Issues](https://github.com/leelou-ai/deep-research-app/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/leelou-ai/deep-research-app/discussions)
 
 ## 📊 Changelog
 

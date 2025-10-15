@@ -5,6 +5,9 @@ Handles all Gradio UI components and interactions
 
 import gradio as gr
 from typing import Callable, AsyncGenerator
+from src.deepresearch.research.analyst_agent import NUM_OF_CLARIFYING_QUESTIONS
+import traceback
+from src.deepresearch.research.analyst_agent import analyst_ui_helper
 
 class ResearchUI:
     """
@@ -15,9 +18,11 @@ class ResearchUI:
     def __init__(self, request_submit_callback: Callable[[str], AsyncGenerator[str, None]] = None) -> None:
         self.request_submit_callback = request_submit_callback
         self.ui = None
-        self.current_state = "initial"  # Track UI state: initial, waiting_for_answers, processing
+        self.questions_group = None
+        self.question_components = []
+        self.answer_components = []
         self.pending_questions = []
-        self.original_query = ""
+
     
     def create_interface(self) -> gr.Blocks:
         """Create and configure the Gradio interface."""
@@ -34,6 +39,10 @@ class ResearchUI:
             
             Enter your research query below to get comprehensive analysis.
             """)
+
+            # Hidden state for questions
+            questions_state = gr.State([])
+        
             
             # Main interface layout
             with gr.Row():
@@ -54,29 +63,33 @@ class ResearchUI:
                     
                     # Clarifying Questions Section (initially hidden)
                     with gr.Group(visible=False) as questions_group:
-                        gr.Markdown("### 🤔 Clarifying Questions")
-                        gr.Markdown("Please answer these questions to help us provide better research:")
-                        
-                        questions_display = gr.Markdown(
-                            value="",
-                            label="Questions"
+                        gr.Markdown(
+                            """
+                            <div style="padding: 20px;">
+                                <h3 style="margin-top: 0; color: #0ea5e9;">🔍 Clarifying Questions</h3>
+                                <p style="margin-bottom: 0; color: #6b7280;">Please answer these questions to help us provide better research:</p>
+                            </div>
+                            """
                         )
                         
-                        answers_input = gr.Textbox(
-                            label="Your Answers",
-                            placeholder="Answer 1 | Answer 2 | Answer 3 (separate answers with |)",
-                            lines=4,
-                            info="Please provide answers separated by | (pipe symbol)"
-                        )
-                    
-                    # Action buttons
-                    with gr.Row():
-                        submit_btn = gr.Button(
-                            "🔍 Start Research", 
-                            variant="primary", 
-                            size="lg"
-                        )
+                        # Store the questions group for later reference
+                        self.questions_group = questions_group
                         
+                        for i in range(NUM_OF_CLARIFYING_QUESTIONS):
+                            question_component = gr.Markdown(
+                                value=f"Question {i+1}",
+                                label=f"Question {i+1}"
+                            )
+                            self.question_components.append(question_component)
+                      
+                            answer_component = gr.Textbox(
+                                label="Your Answers",
+                                placeholder=f"Answer {i+1}",
+                                lines=4,
+                                info=f"Please provide answer for the question {i+1}"
+                            )
+                            self.answer_components.append(answer_component)
+
                         # Answer submission button (initially hidden)
                         answer_btn = gr.Button(
                             "📝 Submit Answers",
@@ -84,7 +97,15 @@ class ResearchUI:
                             size="lg",
                             visible=False
                         )
-                        
+                                    
+                    # Action buttons
+                    with gr.Row():
+                        submit_btn = gr.Button(
+                            "🔍 Start Research", 
+                            variant="primary", 
+                            size="lg"
+                        )
+    
                         clear_btn = gr.Button(
                             "🗑️ Clear", 
                             variant="secondary"
@@ -102,55 +123,119 @@ class ResearchUI:
             submit_btn.click(
                 fn=self._submit_research_request,
                 inputs=[query_input, email_input],
-                outputs=[output],
+                outputs=[output, questions_state],
                 show_progress=True
             )
-            
-            query_input.submit(
-                fn=self._submit_research_request,
-                inputs=[query_input, email_input],
-                outputs=[output],
-                show_progress=True
-            )
-            
-            # Handle answer submission
-            # answer_btn.click(
-            #     fn=self._submit_answers,
-            #     inputs=[answers_input, email_input],
-            #     outputs=[output, questions_group, submit_btn, answer_btn],
-            #     show_progress=True
-            # )
-            
+        
             clear_btn.click(
                 fn=self._clear_interface,
-                outputs=[query_input, email_input, output, questions_group, questions_display, answers_input, submit_btn, answer_btn]
+                outputs=[query_input, email_input, output]
+            )
+
+            questions_state.change(
+                fn=self.populate_questions,
+                inputs=[questions_state],
+                outputs=[
+                    questions_group, 
+                    *self.question_components, 
+                    *self.answer_components, 
+                    answer_btn
+                ]
+            )
+            self.questions_state = questions_state
+
+            answer_btn.click(
+                fn=self.submit_answers_and_continue,
+                inputs=[*self.answer_components],
+                outputs=[questions_group, *self.question_components, *self.answer_components, answer_btn]
             )
         
         self.ui = ui
         return ui
+
+    def show_questions(self, questions: list):
+        """Store questions - will be picked up by async generator."""
+        self.pending_questions = questions
+
+    def populate_questions(self, questions: list):
+        """Show questions in the UI."""
+        outputs = []
+        try:
+            # 1) show the whole group
+            outputs = [gr.update(visible=True)]
+
+            # 2) set each question markdown
+            for i in range(NUM_OF_CLARIFYING_QUESTIONS):
+                text = questions[i] if i < len(questions) else ""
+                # You can return either a string (the new Markdown value) or gr.update(value=...)
+                outputs.append(gr.update(value=f"**Question {i+1}:** {text}"))
+
+            # 3) (optional) clear answers and enable them
+            for _ in range(NUM_OF_CLARIFYING_QUESTIONS):
+                outputs.append(gr.update(value="", interactive=True))
+
+            # 4) (optional) show the submit button
+            outputs.append(gr.update(visible=True))
+            
+            return outputs
+
+        except Exception as e:
+            print(f"Error in show_questions: {e}")
+            print("Full stack trace:")
+            traceback.print_exc()
+    
+    def submit_answers_and_continue(self, *answer_values):  
+        """Submit answers and continue the research process."""
+        try:
+            self.user_answers = list(answer_values)
+            print(f"User answers: {self.user_answers}")
+
+            self.pending_questions = []
+
+            ui_updates = self._clear_question_group()
+            
+            analyst_ui_helper.set_user_answers(self.user_answers)
+        
+            return ui_updates
+
+        except Exception as e:
+            print(f"Error submitting answers: {e}")
+            traceback.print_exc()
+
+    def _clear_question_group(self):
+        outputs = []
+
+        outputs = [gr.update(visible=False)]
+
+        for i in range(NUM_OF_CLARIFYING_QUESTIONS):
+            outputs.append(gr.update(value=""))
+
+        for _ in range(NUM_OF_CLARIFYING_QUESTIONS):
+            outputs.append(gr.update(value="", interactive=True))
+
+        outputs.append(gr.update(visible=False))
+        
+        return outputs
     
     async def _submit_research_request(self, query: str, email: str):
         """Process a research request from the UI."""
         if not query.strip():
-            yield "⚠️ Please enter a research query."
+            yield "Please enter a research query.", []
             return
-        
-        if not self.request_submit_callback:
-            yield "❌ No research function available. Please check configuration."
-            return
-        
 
-        # Handle email sending if email is provided
         if email and email.strip():
-            yield f"\n\n📧 Email will be sent to: {email}"
+            yield f"\n\n📧 Email will be sent to: {email}", []
         
-        yield "Processing research request...\n\n"
+        yield "Processing research request...\n\n", []
         
-        # Call the research function passed from the agent
-        async for update in self.request_submit_callback(query):
-            yield update
+        async for update in self.request_submit_callback(query, email):
+            questions = getattr(self, 'pending_questions', [])
+            if questions:
+                self.pending_questions = []
+                yield update, questions
+            else:
+                yield update, gr.skip()
         
-    
     def _clear_interface(self) -> tuple:
         """Clear all input and output fields."""
         return (
